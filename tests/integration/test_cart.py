@@ -36,6 +36,14 @@ def test_the_buyer_chooses_a_delivery_of_their_own_cart_only():
 	state = cart.get_delivery()
 	assert state["rule"] == world.COURIER
 	assert {r["value"] for r in state["rules"]} == {world.COURIER, world.PICKUP}  # not the rule for Poland
+	frappe.local.lang = "uk"  # a website page has no app translations: they come with the block
+	try:
+		assert cart.get_delivery()["messages"] == {
+			"Delivery": "Доставка",
+			"Choose delivery": "Оберіть доставку",
+		}
+	finally:
+		frappe.local.lang = "en"
 	assert cart.set_delivery(world.PICKUP)["rule"] == world.PICKUP
 	frappe.set_user("Administrator")
 	mine = frappe.get_doc("Quotation", alice_cart)

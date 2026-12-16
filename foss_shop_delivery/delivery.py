@@ -1,5 +1,9 @@
 """The delivery choice of the shop cart. No Frappe here."""
 
+# Every text of the cart script (`public/js/shop_delivery.js`): a website page does not carry the app's translations, so
+# `get_delivery` sends them translated.
+CART_TEXTS = ("Delivery", "Choose delivery")
+
 
 class DeliveryError(Exception):
 	def __init__(self, message):
