@@ -11,13 +11,30 @@ $(() => {
 	const esc = (v) => frappe.utils.escape_html(v == null ? "" : String(v));
 	const t = (s) => (window.__ ? __(s) : s);
 	let state = {};
+	let $card = null;
 
-	const $card = $(`
-		<div class="mb-3 frappe-card p-5 shop-delivery" style="display: none">
-			<h6 class="mb-3">${t("Delivery")}</h6>
-			<select class="form-control shop-delivery-rule"></select>
-			<div class="shop-delivery-carrier mt-3"></div>
-		</div>`);
+	// Built on the first answer of the server, which brings the texts translated: a website page does not carry the
+	// app's translations.
+	function build() {
+		Object.assign((frappe._messages = frappe._messages || {}), state.messages || {});
+		$card = $(`
+			<div class="mb-3 frappe-card p-5 shop-delivery" style="display: none">
+				<h6 class="mb-3">${t("Delivery")}</h6>
+				<select class="form-control shop-delivery-rule"></select>
+				<div class="shop-delivery-carrier mt-3"></div>
+			</div>`);
+		$card.on("change", ".shop-delivery-rule", function () {
+			const rule = $(this).val();
+			if (!rule) return;
+			frappe.call({
+				method: M + "set_delivery",
+				args: { rule },
+				freeze: true,
+				callback: (r) => !r.exc && window.location.reload(),
+				error: () => render(), // refused: show the cart's rule again
+			});
+		});
+	}
 
 	function gate() {
 		const blocked = !!(state.carrier && !state.complete);
@@ -27,6 +44,7 @@ $(() => {
 	function render() {
 		const $host = $(".cart-payment-addresses");
 		if (!$host.length) return;
+		if (!$card) build();
 		if (!$.contains(document, $card[0])) $host.prepend($card);
 		const rules = state.rules || [];
 		$card.toggle(rules.length > 0);
@@ -45,18 +63,6 @@ $(() => {
 	$(document).on("shop_delivery:complete", (e, complete) => {
 		state.complete = !!complete;
 		gate();
-	});
-
-	$card.on("change", ".shop-delivery-rule", function () {
-		const rule = $(this).val();
-		if (!rule) return;
-		frappe.call({
-			method: M + "set_delivery",
-			args: { rule },
-			freeze: true,
-			callback: (r) => !r.exc && window.location.reload(),
-			error: () => render(), // refused: show the cart's rule again
-		});
 	});
 
 	frappe.call({ method: M + "get_delivery", type: "GET" }).then((r) => {

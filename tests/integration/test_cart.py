@@ -36,6 +36,15 @@ def test_the_buyer_chooses_a_delivery_of_their_own_cart_only():
 	state = cart.get_delivery()
 	assert state["rule"] == world.COURIER
 	assert {r["value"] for r in state["rules"]} == {world.COURIER, world.PICKUP}  # not the rule for Poland
+	# a website page has no app translations: they come with the block
+	lang, frappe.local.lang = frappe.local.lang, "uk"
+	try:
+		assert cart.get_delivery()["messages"] == {
+			"Delivery": "Доставка",
+			"Choose delivery": "Оберіть доставку",
+		}
+	finally:
+		frappe.local.lang = lang
 	assert cart.set_delivery(world.PICKUP)["rule"] == world.PICKUP
 	frappe.set_user("Administrator")
 	mine = frappe.get_doc("Quotation", alice_cart)
@@ -83,7 +92,8 @@ def test_a_rule_that_needs_a_pickup_point_opens_its_carrier(carrier):
 	shop()
 	alice, _ = world.buyer("sd-alice@example.com", "SD Test Alice", rule=world.PICKUP)
 	frappe.set_user(alice)
-	assert cart.get_delivery() | {"rules": []} == {
+	assert cart.get_delivery() | {"rules": [], "messages": {}} == {
+		"messages": {},
 		"rules": [],
 		"rule": world.PICKUP,
 		"carrier": "SD Test Carrier",

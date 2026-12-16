@@ -44,3 +44,15 @@ def test_the_first_carrier_whose_rule_applies_opens_its_block():
 	assert delivery.carrier_for("Pickup", [ENTRY, other], call) == other
 	assert delivery.carrier_for("Courier", [ENTRY, other], call) is None
 	assert delivery.carrier_for("", [ENTRY, other], call) is None and len(asked) == 4
+
+
+def test_every_text_of_the_cart_script_is_sent_translated():
+	import csv
+	import re
+	from pathlib import Path
+
+	app = Path(delivery.__file__).parent
+	script = (app / "public" / "js" / "shop_delivery.js").read_text(encoding="utf-8")
+	assert set(re.findall(r'\bt\(\s*"([^"]+)"', script)) == set(delivery.CART_TEXTS)
+	translated = {row[0] for row in csv.reader((app / "translations" / "uk.csv").open(encoding="utf-8"))}
+	assert set(delivery.CART_TEXTS) <= translated

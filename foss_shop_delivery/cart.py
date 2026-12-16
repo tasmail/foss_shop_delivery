@@ -70,7 +70,10 @@ def _state(quotation, shop):
 def get_delivery():
 	"""The delivery choices of the session user's cart and the chosen one."""
 	shop = _shop()
-	return _state(shop._get_cart_quotation(), shop)
+	return {
+		**_state(shop._get_cart_quotation(), shop),
+		"messages": {text: _(text) for text in delivery.CART_TEXTS},
+	}
 
 
 @frappe.whitelist(methods=["POST"])
