@@ -8,6 +8,29 @@ is delivered.
 - **Delivery choice in the cart.** The cart shows the delivery rules (Shipping Rules) the shop offers for the buyer's
   shipping address, and the buyer picks one; the delivery charge follows the chosen rule. Stock Webshop applies the
   first fitting rule and shows no choice.
+- **Carrier pickup points.** When the chosen rule needs a pickup point of a carrier (a branch, a parcel locker), the
+  carrier's block opens under the choice, and the order cannot be placed until that block is complete: "Place order"
+  is disabled in the cart, and the server refuses the order as well. Carrier apps plug in with one hook (below).
+
+## For carrier apps
+
+A carrier app registers its block in its own `hooks.py`:
+
+```python
+shop_delivery_carriers = [
+	{
+		"carrier": "Carrier name",
+		"applies": "carrier_app.cart.applies",  # (shipping_rule) -> bool: the rule needs this carrier's block
+		"is_complete": "carrier_app.cart.is_complete",  # (quotation) -> bool: the cart's block is complete
+		"script": "/assets/carrier_app/js/carrier_cart.js",
+	}
+]
+```
+
+The script is loaded on the cart page after this app's script. It listens to `shop_delivery:rule` on `document`
+(`{rule, carrier, $slot}`), shows its block in `$slot` when `carrier` is its own, and triggers
+`shop_delivery:complete` with `true` or `false` when its block becomes complete or has unsaved changes. Its own methods
+write only its own fields of the signed-in user's cart.
 
 ## Requirements
 
@@ -24,6 +47,8 @@ is delivered.
 - Every cart method is for signed-in users only; a guest gets "403 Forbidden".
 - The one write takes no document name: it changes only the delivery rule of the signed-in user's own draft cart, and
   only to a rule the shop offers for that cart.
+- The gate is on the server: a shop cart whose rule needs a carrier's block is refused on submit until the block is
+  complete, whichever way the order is placed.
 
 ## Licence
 

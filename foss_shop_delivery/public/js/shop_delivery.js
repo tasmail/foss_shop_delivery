@@ -1,18 +1,30 @@
 // The delivery block of the shop cart: the buyer chooses one of the delivery rules the shop offers for the cart; the
 // page reloads with the new delivery charge. The server checks the choice again.
+//
+// A carrier app's script plugs its pickup-point block in with two events on `document`:
+// - it listens to `shop_delivery:rule` ({ rule, carrier, $slot }) and shows its block in `$slot` when `carrier` is its own;
+// - it triggers `shop_delivery:complete` (true or false) whenever its block becomes complete or changes unsaved.
+// While the carrier's block is not complete, "Place order" is disabled; the server refuses the order as well.
 $(() => {
 	if (!document.querySelector(".cart-container")) return;
 	const M = "foss_shop_delivery.cart.";
 	const esc = (v) => frappe.utils.escape_html(v == null ? "" : String(v));
 	const t = (s) => (window.__ ? __(s) : s);
+	let state = {};
 
 	const $card = $(`
 		<div class="mb-3 frappe-card p-5 shop-delivery" style="display: none">
 			<h6 class="mb-3">${t("Delivery")}</h6>
 			<select class="form-control shop-delivery-rule"></select>
+			<div class="shop-delivery-carrier mt-3"></div>
 		</div>`);
 
-	function render(state) {
+	function gate() {
+		const blocked = !!(state.carrier && !state.complete);
+		$(".btn-place-order, .btn-request-for-quotation").prop("disabled", blocked);
+	}
+
+	function render() {
 		const $host = $(".cart-payment-addresses");
 		if (!$host.length) return;
 		if (!$.contains(document, $card[0])) $host.prepend($card);
@@ -22,7 +34,16 @@ $(() => {
 		if (!state.rule) $select.append(`<option value="">${esc(t("Choose delivery"))}</option>`);
 		rules.forEach((r) => $select.append(`<option value="${esc(r.value)}">${esc(r.label)}</option>`));
 		$select.val(state.rule || "");
+		gate();
+		$(document).trigger("shop_delivery:rule", [
+			{ rule: state.rule || "", carrier: state.carrier || "", $slot: $card.find(".shop-delivery-carrier") },
+		]);
 	}
+
+	$(document).on("shop_delivery:complete", (e, complete) => {
+		state.complete = !!complete;
+		gate();
+	});
 
 	$card.on("change", ".shop-delivery-rule", function () {
 		const rule = $(this).val();
@@ -32,5 +53,8 @@ $(() => {
 			.then((r) => !r.exc && window.location.reload());
 	});
 
-	frappe.call({ method: M + "get_delivery", type: "GET" }).then((r) => render(r.message || {}));
+	frappe.call({ method: M + "get_delivery", type: "GET" }).then((r) => {
+		state = r.message || {};
+		render();
+	});
 });

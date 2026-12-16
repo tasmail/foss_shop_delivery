@@ -58,7 +58,7 @@ def build():
 				"is_stock_item": 0,
 			}
 		).insert(ignore_permissions=True)
-	if not frappe.db.exists("Website Item", {"item_code": ITEM}):
+	if "webshop" in frappe.get_installed_apps() and not frappe.db.exists("Website Item", {"item_code": ITEM}):
 		from webshop.webshop.doctype.website_item.website_item import make_website_item
 
 		make_website_item(frappe.get_doc("Item", ITEM))
@@ -75,6 +75,33 @@ def build():
 	_rule(COURIER, "Ukraine", 100)
 	_rule(PICKUP, "Ukraine", 50)
 	_rule(ABROAD, "Poland", 900)
+
+
+def cart(customer="SD Test Gate", rule=PICKUP):
+	"""A draft shop cart made in the Desk (no shop needed), for the server-side gate."""
+	build()
+	if not frappe.db.exists("Customer", customer):
+		frappe.get_doc(
+			{
+				"doctype": "Customer",
+				"customer_name": customer,
+				"customer_group": frappe.db.get_value("Customer Group", {"is_group": 0}),
+				"territory": frappe.db.get_value("Territory", {"is_group": 0}) or "All Territories",
+			}
+		).insert(ignore_permissions=True)
+	return frappe.get_doc(
+		{
+			"doctype": "Quotation",
+			"quotation_to": "Customer",
+			"party_name": customer,
+			"company": COMPANY,
+			"currency": "UAH",
+			"selling_price_list": PRICE_LIST,
+			"order_type": "Shopping Cart",
+			"shipping_rule": rule,
+			"items": [{"item_code": ITEM, "qty": 1, "rate": 700}],
+		}
+	).insert(ignore_permissions=True)
 
 
 def buyer(email, customer, rule=COURIER):

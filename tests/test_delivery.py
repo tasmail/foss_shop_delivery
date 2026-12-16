@@ -15,3 +15,32 @@ def test_only_an_offered_rule_is_accepted():
 	for rule in ("C", "", None):
 		with pytest.raises(delivery.DeliveryError, match="not available"):
 			delivery.check_rule(rule, ["A", "B"])
+
+
+ENTRY = {
+	"carrier": "C",
+	"applies": "app.applies",
+	"is_complete": "app.is_complete",
+	"script": "/assets/app/c.js",
+}
+
+
+def test_a_carrier_entry_needs_all_four_keys():
+	assert delivery.check_carriers([ENTRY]) == [ENTRY]
+	assert delivery.check_carriers(None) == []
+	for bad in ({**ENTRY, "script": ""}, {"carrier": "C"}, "app.applies"):
+		with pytest.raises(delivery.DeliveryError, match="needs carrier"):
+			delivery.check_carriers([bad])
+
+
+def test_the_first_carrier_whose_rule_applies_opens_its_block():
+	other = {**ENTRY, "carrier": "D", "applies": "other.applies"}
+	asked = []
+
+	def call(path, rule):
+		asked.append(path)
+		return rule == "Pickup" and path == "other.applies"
+
+	assert delivery.carrier_for("Pickup", [ENTRY, other], call) == other
+	assert delivery.carrier_for("Courier", [ENTRY, other], call) is None
+	assert delivery.carrier_for("", [ENTRY, other], call) is None and len(asked) == 4
