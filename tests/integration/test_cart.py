@@ -37,7 +37,8 @@ def test_the_buyer_chooses_a_delivery_of_their_own_cart_only():
 	assert cart.set_delivery(world.PICKUP)["rule"] == world.PICKUP
 	frappe.set_user("Administrator")
 	mine = frappe.get_doc("Quotation", alice_cart)
-	assert mine.shipping_rule == world.PICKUP and mine.grand_total == 750
+	assert mine.shipping_rule == world.PICKUP and mine.grand_total == 750  # the courier's charge is gone
+	assert [t.tax_amount for t in mine.taxes] == [50]
 	assert frappe.db.get_value("Quotation", bob_cart, "shipping_rule") == world.COURIER
 
 

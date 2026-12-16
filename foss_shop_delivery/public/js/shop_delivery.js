@@ -12,25 +12,36 @@ $(() => {
 			<select class="form-control shop-delivery-rule"></select>
 		</div>`);
 
-	function render(state) {
+	let state = {};
+
+	function render() {
 		const $host = $(".cart-payment-addresses");
 		if (!$host.length) return;
 		if (!$.contains(document, $card[0])) $host.prepend($card);
 		const rules = state.rules || [];
 		$card.toggle(rules.length > 0);
 		const $select = $card.find(".shop-delivery-rule").empty();
-		if (!state.rule) $select.append(`<option value="">${esc(t("Choose delivery"))}</option>`);
+		// No rule yet, or one that does not fit the current address: ask for a choice.
+		const chosen = rules.some((r) => r.value === state.rule) ? state.rule : "";
+		if (!chosen) $select.append(`<option value="">${esc(t("Choose delivery"))}</option>`);
 		rules.forEach((r) => $select.append(`<option value="${esc(r.value)}">${esc(r.label)}</option>`));
-		$select.val(state.rule || "");
+		$select.val(chosen);
 	}
 
 	$card.on("change", ".shop-delivery-rule", function () {
 		const rule = $(this).val();
 		if (!rule) return;
-		frappe
-			.call({ method: M + "set_delivery", args: { rule }, freeze: true })
-			.then((r) => !r.exc && window.location.reload());
+		frappe.call({
+			method: M + "set_delivery",
+			args: { rule },
+			freeze: true,
+			callback: (r) => !r.exc && window.location.reload(),
+			error: () => render(), // refused: show the cart's rule again
+		});
 	});
 
-	frappe.call({ method: M + "get_delivery", type: "GET" }).then((r) => render(r.message || {}));
+	frappe.call({ method: M + "get_delivery", type: "GET" }).then((r) => {
+		state = r.message || {};
+		render();
+	});
 });

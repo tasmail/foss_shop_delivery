@@ -25,7 +25,7 @@ def _company():
 		).insert()
 
 
-def _rule(label, country, amount):
+def _rule(label, country, amount, account=None):
 	if frappe.db.exists("Shipping Rule", label):
 		return
 	frappe.get_doc(
@@ -36,9 +36,8 @@ def _rule(label, country, amount):
 			"calculate_based_on": "Fixed",
 			"shipping_amount": amount,
 			"company": COMPANY,
-			"account": frappe.db.get_value(
-				"Account", {"company": COMPANY, "is_group": 0, "root_type": "Expense"}
-			),
+			"account": account
+			or frappe.db.get_value("Account", {"company": COMPANY, "is_group": 0, "root_type": "Expense"}),
 			"cost_center": frappe.db.get_value("Cost Center", {"company": COMPANY, "is_group": 0}),
 			"countries": [{"country": country}],
 		}
@@ -72,9 +71,19 @@ def build():
 				"enabled": 1,
 			}
 		).insert(ignore_permissions=True)
-	_rule(COURIER, "Ukraine", 100)
-	_rule(PICKUP, "Ukraine", 50)
+	expenses = frappe.get_all(
+		"Account", filters={"company": COMPANY, "is_group": 0, "root_type": "Expense"}, pluck="name", limit=2
+	)
+	_rule(COURIER, "Ukraine", 100, expenses[0])
+	_rule(PICKUP, "Ukraine", 50, expenses[-1])  # another account: a rule change must not leave the old charge
 	_rule(ABROAD, "Poland", 900)
+	if "webshop" in frappe.get_installed_apps():
+		# The cart settings Webshop applies with a rule: the company and the price list of the item.
+		if not frappe.db.exists("Item Price", {"item_code": ITEM, "price_list": PRICE_LIST}):
+			frappe.get_doc(
+				{"doctype": "Item Price", "item_code": ITEM, "price_list": PRICE_LIST, "price_list_rate": 700}
+			).insert(ignore_permissions=True)
+		frappe.db.set_single_value("Webshop Settings", {"company": COMPANY, "price_list": PRICE_LIST})
 
 
 def buyer(email, customer, rule=COURIER):

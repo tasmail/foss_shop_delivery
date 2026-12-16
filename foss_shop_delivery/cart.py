@@ -53,17 +53,15 @@ def set_delivery(rule):
 	"""The one write: the delivery rule of the session user's own draft cart, only one the shop offers for it."""
 	shop = _shop()
 	quotation = shop._get_cart_quotation()
-	if quotation.docstatus != 0:
-		frappe.throw(_("This cart is already placed."))
 	try:
 		delivery.check_rule(rule, shop.get_shipping_rules(quotation))
 	except delivery.DeliveryError as error:
 		frappe.throw(_(error.message))
-	# What Webshop does when it picks the rule itself: apply the rule's charge and the totals.
+	# What Webshop's own `apply_shipping_rule` does: the cart settings clear the taxes (so the old rule's charge goes)
+	# and apply the new rule.
 	quotation.shipping_rule = rule
+	shop.apply_cart_settings(quotation=quotation)
 	quotation.flags.ignore_permissions = True
 	with shop.system_permissions():
-		quotation.run_method("apply_shipping_rule")
-		quotation.run_method("calculate_taxes_and_totals")
 		quotation.save()
 	return _state(quotation, shop)
