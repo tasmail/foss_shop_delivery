@@ -1,3 +1,5 @@
+import importlib
+
 import frappe
 import pytest
 
@@ -54,8 +56,15 @@ def test_a_delivery_the_shop_does_not_offer_is_refused():
 
 @pytest.fixture
 def carrier(monkeypatch):
-	"""The fake carrier registered as if its app had the `shop_delivery_carriers` hook."""
+	"""The fake carrier registered as if its app had the `shop_delivery_carriers` hook (`frappe.get_attr` resolves only
+	installed apps, so its functions are imported directly)."""
+
+	def call(path, *args):
+		module, name = path.rsplit(".", 1)
+		return getattr(importlib.import_module(module), name)(*args)
+
 	monkeypatch.setattr(cart, "carriers", lambda: [fake_carrier.ENTRY])
+	monkeypatch.setattr(cart, "_call", call)
 	fake_carrier.COMPLETE["value"] = False
 	return fake_carrier
 
