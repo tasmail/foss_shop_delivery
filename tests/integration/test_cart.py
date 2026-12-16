@@ -91,7 +91,8 @@ def test_a_rule_that_needs_a_pickup_point_opens_its_carrier(carrier):
 	shop()
 	alice, _ = world.buyer("sd-alice@example.com", "SD Test Alice", rule=world.PICKUP)
 	frappe.set_user(alice)
-	assert cart.get_delivery() | {"rules": []} == {
+	assert cart.get_delivery() | {"rules": [], "messages": {}} == {
+		"messages": {},
 		"rules": [],
 		"rule": world.PICKUP,
 		"carrier": "SD Test Carrier",
