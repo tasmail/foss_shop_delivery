@@ -39,8 +39,8 @@ write only its own fields of the signed-in user's cart.
 ## Setup
 
 1. Install the app on the site.
-2. In each Shipping Rule the shop offers, list the countries it serves (the cart offers a rule for the countries of the
-   buyer's shipping address), and add the rules to the shop's settings as usual.
+2. Make a Shipping Rule (type Selling, enabled) for each delivery and list the countries it serves: the cart offers every
+   such rule whose countries include the country of the buyer's shipping address.
 
 ## Security
 

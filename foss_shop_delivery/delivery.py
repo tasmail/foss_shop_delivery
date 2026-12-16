@@ -8,7 +8,8 @@ class DeliveryError(Exception):
 
 
 def rule_choices(names, labels):
-	"""The shop's delivery rules for the cart as choices, in the shop's order; a rule without a label shows its name."""
+	"""The delivery rules Webshop offers for the cart as choices, in Webshop's order; a rule without a label shows its
+	name."""
 	return [{"value": name, "label": labels.get(name) or name} for name in names]
 
 
