@@ -18,3 +18,28 @@ def check_rule(rule, allowed):
 	if not rule or rule not in allowed:
 		raise DeliveryError("This delivery is not available for your cart.")
 	return rule
+
+
+CARRIER_KEYS = ("carrier", "applies", "is_complete", "script")
+
+
+def check_carriers(entries):
+	"""The `shop_delivery_carriers` hook of the carrier apps: each entry names the carrier, a function `(rule) -> bool`
+	telling whether a Shipping Rule needs its pickup-point block, a function `(quotation) -> bool` telling whether the
+	cart's block is complete, and the block's script."""
+	entries = list(entries or [])
+	for entry in entries:
+		if not isinstance(entry, dict) or not all(
+			isinstance(entry.get(key), str) and entry[key] for key in CARRIER_KEYS
+		):
+			raise DeliveryError(
+				"A shop_delivery_carriers entry needs carrier, applies, is_complete and script."
+			)
+	return entries
+
+
+def carrier_for(rule, carriers, call):
+	"""The carrier whose block the rule opens: the first whose `applies(rule)` is true, or None."""
+	if not rule:
+		return None
+	return next((entry for entry in carriers if call(entry["applies"], rule)), None)
