@@ -5,7 +5,7 @@ app_description = (
 	"Shop Delivery: the buyer's choice of delivery in the Webshop cart, with carrier pickup points"
 )
 app_email = "foss@foss.ua"
-app_license = "mit"
+app_license = "AGPL-3.0-or-later"
 
 required_apps = ["erpnext"]
 
