@@ -52,4 +52,4 @@ write only its own fields of the signed-in user's cart.
 
 ## Licence
 
-Copyright (c) 2026 FOSS-On-Line. Licensed under the GNU AGPL-3.0-or-later; versions released before this change remain available under the MIT licence they were published with. See `LICENSE`.
+Copyright (c) 2026 Andrii Tkachenko. Licensed under the GNU AGPL-3.0-or-later; versions released before this change remain available under the MIT licence they were published with. See `LICENSE`.

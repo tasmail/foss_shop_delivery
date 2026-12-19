@@ -1,6 +1,6 @@
 app_name = "foss_shop_delivery"
 app_title = "Shop Delivery"
-app_publisher = "FOSS-On-Line"
+app_publisher = "Andrii Tkachenko"
 app_description = (
 	"Shop Delivery: the buyer's choice of delivery in the Webshop cart, with carrier pickup points"
 )

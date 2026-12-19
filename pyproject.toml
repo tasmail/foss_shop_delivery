@@ -1,6 +1,6 @@
 [project]
 name = "foss_shop_delivery"
-authors = [{ name = "FOSS-On-Line", email = "foss@foss.ua" }]
+authors = [{ name = "Andrii Tkachenko", email = "foss@foss.ua" }]
 description = "Shop Delivery: the buyer's choice of delivery in the Webshop cart, with carrier pickup points, for ERPNext v15"
 requires-python = ">=3.10"
 readme = "README.md"
