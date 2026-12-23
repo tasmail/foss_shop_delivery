@@ -1,6 +1,6 @@
 # foss_shop_delivery
 
-Shop Delivery («Доставка в магазині») is a Frappe/ERPNext v15 app for the Webshop cart: the buyer chooses how the order
+Shop Delivery («Доставка в магазині») is a Frappe/ERPNext v15 and v16 app for the Webshop cart: the buyer chooses how the order
 is delivered.
 
 ## What it does

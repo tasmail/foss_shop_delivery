@@ -30,7 +30,7 @@ jobs:
 
   # The files that import Frappe run here on a real bench with ERPNext, MariaDB and Redis. The passwords below belong to
   # throwaway service containers of this job and protect nothing.
-  # Twice: on a site with ERPNext only (the app must install and do nothing without the shop) and with Webshop version-15.
+  # Twice: on a site with ERPNext only (the app must install and do nothing without the shop) and with Webshop; each on Frappe 15 and on Frappe 16.
   integration:
     name: integration (Frappe ${{ matrix.frappe }}, ${{ matrix.site }})
     runs-on: ubuntu-24.04  # pinned: the bench needs a stable system, not whatever `latest` is this month

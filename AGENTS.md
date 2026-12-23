@@ -26,7 +26,7 @@ Nothing is pushed to `main`; check a PR with `gh pr view <n> --json state,headRe
 
 ## Code conventions
 
-- Frappe v15 and ERPNext v15 only, flit, Python `>=3.10`; `dependencies = []` in `pyproject.toml`; Webshop is optional and
+- Frappe and ERPNext v15 and v16, flit, Python `>=3.10`; `dependencies = []` in `pyproject.toml`; Webshop is optional and
   imported only inside functions, behind the installed check.
 - **Tabs**, line length 110 (`ruff format`). Commit messages: one imperative English sentence.
 - Logic that needs no Frappe lives in `foss_shop_delivery/delivery.py` and is unit-tested; the Frappe files stay thin, are
