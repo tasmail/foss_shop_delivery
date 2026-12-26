@@ -55,4 +55,10 @@ def test_every_text_of_the_cart_script_is_sent_translated():
 	script = (app / "public" / "js" / "shop_delivery.js").read_text(encoding="utf-8")
 	assert set(re.findall(r'\bt\(\s*"([^"]+)"', script)) == set(delivery.CART_TEXTS)
 	translated = {row[0] for row in csv.reader((app / "translations" / "uk.csv").open(encoding="utf-8"))}
-	assert set(delivery.CART_TEXTS) <= translated
+	assert set(delivery.CART_TEXTS) <= translated | STANDARD
+	assert not translated & STANDARD
+
+
+# Texts of the cart script that ERPNext translates: our file must not give them another value
+# (tests/integration/test_translations.py).
+STANDARD = {"Delivery"}

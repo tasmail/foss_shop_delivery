@@ -89,6 +89,7 @@ jobs:
           bench set-config -g redis_queue redis://127.0.0.1:6379
           bench set-config -g redis_socketio redis://127.0.0.1:6379
           bench get-app --skip-assets erpnext --branch version-${{ matrix.frappe }}
+          bench compile-po-to-mo --app erpnext --locale uk  # the Ukrainian words of ERPNext are read from compiled files only
           bench new-site test_site --db-root-username root --db-root-password ci-throwaway --admin-password admin --no-mariadb-socket --mariadb-user-host-login-scope='%'
           bench --site test_site install-app erpnext
           if [ "${{ matrix.frappe }}" = 15 ]; then
